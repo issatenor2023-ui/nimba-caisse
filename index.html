@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b4f">
+<title>Nimba Caisse</title>
+<style>
+:root{
+  --primary:#0b6b4f;--primary-dark:#084d39;--primary-soft:#e6f3ed;--accent:#f4b41a;--accent-soft:#fff3cf;
+  --bg:#f4f7f5;--card:#ffffff;--text:#13261e;--muted:#667a72;--line:#dbe8e1;--danger:#c53a32;--danger-soft:#fdecea;
+  --success:#16865a;--success-soft:#e4f5ec;--shadow:0 10px 28px rgba(17,64,47,.09);--shadow-sm:0 4px 12px rgba(17,64,47,.07)
+}
+html[data-theme="dark"]{
+  --bg:#0a1411;--card:#11211b;--text:#edf7f2;--muted:#98b1a5;--line:#243d33;--primary-soft:#16362b;--accent-soft:#3b3117;--danger-soft:#3b1c1a;--success-soft:#17382a;--shadow:0 10px 28px rgba(0,0,0,.36);--shadow-sm:0 4px 12px rgba(0,0,0,.25)
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;font-size:15px;line-height:1.42}
+button,input,select,textarea{font:inherit} button{cursor:pointer} h1,h2,h3,h4,p{margin:0} a{color:inherit}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,var(--primary),var(--primary-dark));color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;overflow:hidden;flex:none;box-shadow:var(--shadow-sm)}.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}.brand h1{font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}.brand p{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--text);width:42px;height:42px;border-radius:14px;font-size:19px;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+main{max-width:980px;margin:0 auto;padding:14px 14px calc(98px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:21px;box-shadow:0 14px 40px rgba(8,48,35,.22)}
+.nav button{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:650;min-height:50px}.nav button .ni{font-size:18px;line-height:1}.nav button.active{background:var(--primary);color:#fff}
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .eyebrow{font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.06em}.hero h2{font-size:25px;margin-top:4px;line-height:1.15}.hero .slogan{font-size:13px;opacity:.86;margin-top:4px}.hero-total{background:rgba(0,0,0,.16);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;width:fit-content;min-width:200px}.hero-total span{font-size:12px;opacity:.85}.hero-total strong{font-size:27px;letter-spacing:-.02em}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 9px}.section-title h3{font-size:16px}.linkbtn{border:0;background:transparent;color:var(--primary);font-weight:700;font-size:12px;padding:5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm);min-width:0}.stat .st{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px}.stat strong{font-size:19px;line-height:1.15;overflow-wrap:anywhere}.stat small{font-size:11px;color:var(--muted)}.stat.primary{background:var(--primary-soft);border-color:transparent}.stat.warn{background:var(--accent-soft);border-color:transparent}.stat.danger{background:var(--danger-soft);border-color:transparent}.stat.good{background:var(--success-soft);border-color:transparent}
+.alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:15px;padding:12px 13px;margin-top:10px;box-shadow:var(--shadow-sm)}.alert.danger{border-left-color:var(--danger)}.alert b{display:block;font-size:13px}.alert span{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:14px;padding:12px 14px;font-weight:750;background:var(--primary);color:#fff;box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}.btn.alt{background:var(--accent);color:#2b2100}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none}.btn.ghost{background:transparent;color:var(--primary);box-shadow:none;border:1px solid var(--line)}.btn.danger{background:var(--danger)}.btn.small{padding:8px 11px;min-height:36px;font-size:12px;border-radius:11px}.btn.block{width:100%}.btn:disabled{opacity:.5}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.actions .btn{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow-sm)}.card + .card{margin-top:10px}
+.list-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}.list-item:last-child{border-bottom:0;padding-bottom:0}.list-item:first-child{padding-top:0}.avatar{width:40px;height:40px;border-radius:13px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:17px;flex:none}.li-body{flex:1;min-width:0}.li-body b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li-body span{font-size:11px;color:var(--muted)}.li-right{text-align:right;font-weight:750;font-size:13px;flex:none}.empty{text-align:center;padding:24px 14px;color:var(--muted);font-size:13px}.empty .big{font-size:32px;display:block;margin-bottom:7px}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px}.field label{font-size:12px;font-weight:650;color:var(--muted)}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:13px;padding:11px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}.field textarea{min-height:70px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 .field{margin-top:0}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.muted{color:var(--muted);font-size:12px}.hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}.pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:10px;font-weight:750}.pill.warn{background:var(--accent-soft);color:#8a5a00}.pill.danger{background:var(--danger-soft);color:var(--danger)}.pill.good{background:var(--success-soft);color:var(--success)}
+.scrollx{display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}.scrollx::-webkit-scrollbar{display:none}.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:999px;white-space:nowrap;font-size:12px;font-weight:650}.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.searchbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:0 12px;margin:10px 0 8px}.searchbar span{opacity:.6}.searchbar input{border:0;outline:0;background:transparent;color:var(--text);padding:12px 2px;width:100%}
+.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-card{border:1px solid var(--line);background:var(--card);border-radius:17px;padding:12px;text-align:left;box-shadow:var(--shadow-sm);position:relative;min-height:105px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}.product-card:active{transform:scale(.985)}.product-card h4{font-size:13px;line-height:1.2}.product-card .price{font-weight:800;font-size:14px;color:var(--primary)}.product-card .stockline{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:5px}.product-card.out{opacity:.5}.product-card .plus{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:9px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800}
+.cart-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);margin-top:12px}.cart-line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.cart-line .ci{flex:1;min-width:0}.cart-line .ci b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cart-line .ci span{font-size:11px;color:var(--muted)}.qtybox{display:flex;align-items:center;gap:7px}.qtybox button{width:28px;height:28px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-size:17px;line-height:1}.qtybox b{min-width:18px;text-align:center;font-size:12px}.total-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}.total-row.grand{font-size:18px;font-weight:800;color:var(--primary);border-top:1px solid var(--line);padding-top:10px;margin-top:11px}.paygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.paybtn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:9px 5px;font-size:11px;font-weight:700}.paybtn.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.credit-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm);margin-top:9px}.credit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.credit-head b{font-size:14px}.credit-head span{font-size:11px;color:var(--muted);display:block;margin-top:2px}.credit-amount{font-size:19px;font-weight:800;color:var(--danger);text-align:right}.progress{height:7px;border-radius:999px;background:var(--line);margin-top:10px;overflow:hidden}.progress i{display:block;height:100%;background:var(--success);border-radius:999px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;min-width:0}.bar{width:100%;max-width:36px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,var(--accent),var(--primary));min-height:4px}.barval{font-size:9px;color:var(--muted);white-space:nowrap}.barlabel{font-size:9px;color:var(--muted);white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,25,18,.55);display:none;align-items:flex-end;justify-content:center;padding:0}.modal.open{display:flex}.modal-box{background:var(--card);color:var(--text);width:min(640px,100%);max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 50px rgba(0,0,0,.25)}@media(min-width:640px){.modal{align-items:center;padding:20px}.modal-box{border-radius:24px;max-height:88vh}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.modal-head h3{font-size:18px}.xbtn{border:1px solid var(--line);background:var(--bg);color:var(--text);width:34px;height:34px;border-radius:11px;font-size:15px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.modal-actions .full{grid-column:1/-1}
+.receipt-print{background:#fff;color:#1a1a1a;border-radius:12px;padding:18px 14px;font-family:"Courier New",Courier,monospace;font-size:12px;line-height:1.45;box-shadow:0 2px 10px rgba(0,0,0,.1)}.receipt-print .r-center{text-align:center}.receipt-print .r-logo{width:54px;height:54px;border-radius:12px;object-fit:cover;margin:0 auto 6px;display:block}.receipt-print h3{font-size:17px;margin:0;text-transform:uppercase;letter-spacing:.03em}.receipt-print .r-muted{color:#555;font-size:11px}.receipt-print hr{border:0;border-top:1px dashed #999;margin:9px 0}.receipt-print .r-row{display:flex;justify-content:space-between;gap:10px;margin:3px 0}.receipt-print .r-total{display:flex;justify-content:space-between;font-size:15px;font-weight:800;border-top:2px solid #222;border-bottom:2px solid #222;padding:5px 0;margin:6px 0}.receipt-print .r-item{display:flex;justify-content:space-between;gap:10px}.receipt-print .r-note{margin-top:8px;text-align:center;white-space:pre-line}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.swatch{width:32px;height:32px;border-radius:11px;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.logo-preview{width:72px;height:72px;border-radius:20px;background:var(--primary-soft);display:grid;place-items:center;font-size:27px;font-weight:800;color:var(--primary);overflow:hidden;flex:none}.logo-preview img{width:100%;height:100%;object-fit:cover}.settings-block{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.settings-block:first-child{border-top:0;margin-top:0;padding-top:0}.settings-block h3{font-size:15px;margin-bottom:3px}.danger-zone{border:1px solid var(--danger);background:var(--danger-soft);border-radius:16px;padding:12px;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:98px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:100;background:#10251d;color:#fff;padding:10px 15px;border-radius:999px;font-size:12px;font-weight:650;max-width:88%;text-align:center;transition:.2s;box-shadow:0 8px 28px rgba(0,0,0,.3)}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.cards.four{grid-template-columns:repeat(4,1fr)}.product-grid{grid-template-columns:repeat(3,1fr)}main{padding-left:20px;padding-right:20px}}
+@media print{body{background:#fff!important}body *{visibility:hidden!important}.receipt-print,.receipt-print *{visibility:visible!important}.receipt-print{position:absolute;left:0;top:0;width:80mm;max-width:none;margin:0;box-shadow:none;border-radius:0;padding:4mm}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div id="brandLogo" class="brand-logo">N</div>
+      <div><h1 id="brandName">Nimba Caisse</h1><p id="brandSlogan">Votre boutique, bien gérée</p></div>
+    </div>
+    <button class="iconbtn" onclick="go('settings')" aria-label="Réglages">⚙️</button>
+  </header>
+  <main id="view"></main>
+  <nav class="nav" id="nav">
+    <button id="nav-home" onclick="go('home')"><span class="ni">🏠</span>Accueil</button>
+    <button id="nav-sale" onclick="go('sale')"><span class="ni">🛒</span>Vente</button>
+    <button id="nav-stock" onclick="go('stock')"><span class="ni">📦</span>Stock</button>
+    <button id="nav-credits" onclick="go('credits')"><span class="ni">💳</span>Crédits</button>
+    <button id="nav-settings" onclick="go('settings')"><span class="ni">⚙️</span>Réglages</button>
+  </nav>
+</div>
+<div id="modal" class="modal" onclick="if(event.target===this) closeModal()"><div id="modalBox" class="modal-box"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const KEY='nimba_caisse_v1';
+const DEFAULT_CATS=['Boissons','Alimentation','Hygiène','Autres'];
+function defaultState(){
+  return {shop:{name:'Nimba Caisse',type:'Boutique',owner:'',phone:'',address:'',currency:'GNF',currencyPos:'after',color:'#0b6b4f',theme:'light',slogan:'Votre boutique, bien gérée',receiptNote:'Merci de votre visite !',lowStock:5,logo:''},categories:[...DEFAULT_CATS],products:[],sales:[],credits:[],meta:{saleSeq:1}};
+}
+function loadState(){
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(!o||!o.shop)return defaultState();const d=defaultState();return {...d,...o,shop:{...d.shop,...o.shop},meta:{...d.meta,...o.meta},categories:Array.isArray(o.categories)&&o.categories.length?o.categories:d.categories,products:Array.isArray(o.products)?o.products:[],sales:Array.isArray(o.sales)?o.sales:[],credits:Array.isArray(o.credits)?o.credits:[]};}catch(e){return defaultState();}
+}
+let S=loadState();
+let ui={view:'home',q:'',saleCat:'Tous',pay:'cash',client:'',phone:'',stockQ:'',period:'today',creditFilter:'open'};
+let cart={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Stockage plein : réduisez le logo.');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function num(v){const n=Number(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0;}
+function fmt(n){const v=Number(n)||0;let s=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(v);return S.shop.currencyPos==='before'?S.shop.currency+' '+s:s+' '+S.shop.currency;}
+function payLabel(p){return p==='cash'?'Espèces':p==='mobile'?'Mobile Money':'Crédit';}
+function dayKey(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(ts){return new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});}
+function fmtTime(ts){return new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>el.classList.remove('show'),2300);}
+function hexToRgb(hex){let h=(hex||'#0b6b4f').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};}
+function shade(hex,amt){const c=hexToRgb(hex);const f=v=>Math.max(0,Math.min(255,Math.round(v+(amt<0?v*amt:(255-v)*amt))));return '#'+[f(c.r),f(c.g),f(c.b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+function applyTheme(){const col=S.shop.color||'#0b6b4f';const rgb=hexToRgb(col);const dark=S.shop.theme==='dark';document.documentElement.setAttribute('data-theme',dark?'dark':'light');const st=document.documentElement.style;st.setProperty('--primary',col);st.setProperty('--primary-dark',shade(col,-.28));st.setProperty('--primary-soft',`rgba(${rgb.r},${rgb.g},${rgb.b},${dark?.22:.12})`);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',col);}
+function lowStock(p){return num(p.stock)<=num(p.minStock==null?S.shop.lowStock:p.minStock);}
+function productsInCat(c){return c==='Tous'?S.products:S.products.filter(p=>(p.cat||'Autres')===c);}
+function openCredits(){return S.credits.filter(c=>num(c.total)-num(c.paid)>0.009);}
+function creditRemaining(c){return Math.max(0,num(c.total)-num(c.paid));}
+
+function render(){
+  applyTheme();
+  const initial=(S.shop.name||'N').trim().charAt(0).toUpperCase()||'N';
+  const bl=document.getElementById('brandLogo');bl.innerHTML=S.shop.logo?`<img src="${S.shop.logo}" alt="logo">`:esc(initial);
+  document.getElementById('brandName').textContent=S.shop.name||'Nimba Caisse';
+  document.getElementById('brandSlogan').textContent=S.shop.slogan||S.shop.type||'Votre caisse';
+  const views={home:renderHome,sale:renderSale,stock:renderStock,credits:renderCredits,reports:renderReports,settings:renderSettings};
+  document.getElementById('view').innerHTML=(views[ui.view]||renderHome)();
+  const active=ui.view==='reports'?'home':ui.view;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.id==='nav-'+active));
+}
+function go(v){ui.view=v;try{history.pushState({view:v},'','#'+v);}catch(e){}render();window.scrollTo({top:0,behavior:'instant'});}
+function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+function modalHead(title){return `<div class="modal-head"><h3>${esc(title)}</h3><button class="xbtn" onclick="closeModal()">✕</button></div>`;}
+
+function renderHome(){
+  const now=Date.now(),tk=dayKey(now);
+  const today=S.sales.filter(s=>dayKey(s.ts)===tk);
+  const total=today.reduce((a,s)=>a+num(s.total),0),cash=today.filter(s=>s.pay==='cash').reduce((a,s)=>a+num(s.total),0),mob=today.filter(s=>s.pay==='mobile').reduce((a,s)=>a+num(s.total),0),cred=today.filter(s=>s.pay==='credit').reduce((a,s)=>a+num(s.total),0);
+  const due=openCredits().reduce((a,c)=>a+creditRemaining(c),0);
+  const low=S.products.filter(lowStock);
+  const dateStr=new Date(now).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const hello=(new Date(now).getHours()>=18?'Bonsoir':'Bonjour')+(S.shop.owner?' '+S.shop.owner.split(' ')[0]:'');
+  let h=`<section class="hero"><div><p class="eyebrow">${esc(hello)} · ${esc(dateStr)}</p><h2>${esc(S.shop.name)}</h2><p class="slogan">${esc(S.shop.slogan||S.shop.type||'')}</p></div><div class="hero-total"><span>Ventes du jour</span><strong>${fmt(total)}</strong></div></section>`;
+  if(!S.products.length) h+=`<div class="card" style="margin-top:12px"><h3>Bienvenue dans votre caisse</h3><p class="muted" style="margin-top:5px">Trois étapes pour commencer.</p><div class="actions"><button class="btn secondary" onclick="go('settings')">🎨 Personnaliser</button><button class="btn" onclick="openProductModal()">＋ Mon premier produit</button><button class="btn alt" onclick="go('sale')">🛒 Voir la vente</button><button class="btn secondary" onclick="go('reports')">📊 Rapports</button></div></div>`;
+  h+=`<div class="section-title"><h3>Aujourd'hui</h3><button class="linkbtn" onclick="go('reports')">Rapport complet →</button></div>`;
+  h+=`<div class="cards four"><div class="stat primary"><span class="st">Ventes</span><strong>${fmt(total)}</strong><small>${today.length} ticket${today.length>1?'s':''}</small></div><div class="stat"><span class="st">Espèces</span><strong>${fmt(cash)}</strong><small>En caisse</small></div><div class="stat"><span class="st">Mobile Money</span><strong>${fmt(mob)}</strong><small>Reçu</small></div><div class="stat ${cred?'warn':''}"><span class="st">Crédit du jour</span><strong>${fmt(cred)}</strong><small>À recouvrer</small></div></div>`;
+  if(low.length||due>0) h+=`<div class="section-title"><h3>À surveiller</h3></div>`;
+  if(low.length) h+=`<div class="alert danger"><div><b>${low.length} produit${low.length>1?'s':''} en stock faible</b><span>${esc(low.slice(0,3).map(p=>p.name).join(', '))}${low.length>3?'…':''}</span></div><button class="btn small secondary" onclick="go('stock')">Voir</button></div>`;
+  if(due>0) h+=`<div class="alert"><div><b>Crédits à recouvrer : ${fmt(due)}</b><span>${openCredits().length} client${openCredits().length>1?'s':''} concerné${openCredits().length>1?'s':''}</span></div><button class="btn small secondary" onclick="go('credits')">Voir</button></div>`;
+  h+=`<div class="section-title"><h3>Actions rapides</h3></div><div class="actions"><button class="btn" onclick="go('sale')">🛒 Nouvelle vente</button><button class="btn alt" onclick="openProductModal()">＋ Ajouter un produit</button><button class="btn secondary" onclick="go('credits')">💳 Crédits clients</button><button class="btn secondary" onclick="go('reports')">📊 Rapport du jour</button></div>`;
+  const recent=S.sales.slice().sort((a,b)=>b.ts-a.ts).slice(0,5);
+  if(recent.length){h+=`<div class="section-title"><h3>Dernières ventes</h3></div><div class="card">`+recent.map(s=>`<div class="list-item"><div class="avatar">🧾</div><div class="li-body"><b>${esc(s.no||'Vente')} · ${esc(s.client||payLabel(s.pay))}</b><span>${fmtTime(s.ts)} · ${payLabel(s.pay)}</span></div><div class="li-right">${fmt(s.total)}</div></div>`).join('')+`</div>`;}
+  return h;
+}
+
+function cartQty(){return Object.values(cart).reduce((a,q)=>a+num(q),0);}
+function cartTotal(){return Object.keys(cart).reduce((a,id)=>{const p=S.products.find(x=>x.id===id);return a+(p?num(p.price)*num(cart[id]):0);},0);}
+function saleGridHtml(){
+  const q=(ui.q||'').trim().toLowerCase();
+  const list=productsInCat(ui.saleCat).filter(p=>!q||(p.name||'').toLowerCase().includes(q)||(p.cat||'').toLowerCase().includes(q));
+  if(!S.products.length) return `<div class="empty" style="grid-column:1/-1"><span class="big">📦</span>Aucun produit enregistré.<br><button class="btn small" style="margin-top:10px" onclick="openProductModal()">＋ Ajouter un produit</button></div>`;
+  if(!list.length) return `<div class="empty" style="grid-column:1/-1"><span class="big">🔎</span>Aucun produit trouvé.</div>`;
+  return list.map(p=>{const out=num(p.stock)<=0;const inCart=num(cart[p.id]||0);return `<button class="product-card ${out?'out':''}" onclick="addToCart('${p.id}')" ${out?'disabled':''}><span class="plus">${out?'×':(inCart?'+'+inCart:'+')}</span><div><h4>${esc(p.name)}</h4><div class="stockline"><span>${esc(p.cat||'Autres')}</span><span>${esc(p.unit||'pcs')}</span></div></div><div><div class="price">${fmt(p.price)}</div><div class="stockline"><span>Stock: ${esc(p.stock)}</span></div></div></button>`;}).join('');
+}
+function renderSaleGrid(){const g=document.getElementById('saleGrid');if(g)g.innerHTML=saleGridHtml();}
+function setSaleCatIdx(i){ui.saleCat=i<0?'Tous':S.categories[i];render();}
+function addToCart(id){const p=S.products.find(x=>x.id===id);if(!p)return;if(num(p.stock)<=0){toast('Rupture de stock');return;}const q=num(cart[id]||0);if(q>=num(p.stock)){toast('Stock maximum atteint');return;}cart[id]=q+1;render();}
+function changeQty(id,d){const p=S.products.find(x=>x.id===id);if(!p)return;let q=num(cart[id]||0)+d;if(q<=0){delete cart[id];}else if(q>num(p.stock)){toast('Stock maximum atteint');return;}else{cart[id]=q;}render();}
+function setPay(p){ui.pay=p;render();}
+function renderSale(){
+  const cats=['Tous',...S.categories];
+  let h=`<div class="section-title"><h3>Nouvelle vente</h3>${cartQty()?`<button class="linkbtn" onclick="clearCart()">Vider le panier</button>`:''}</div>`;
+  h+=`<div class="searchbar"><span>🔎</span><input id="saleSearch" placeholder="Rechercher un produit…" value="${esc(ui.q)}" oninput="ui.q=this.value;renderSaleGrid()"></div>`;
+  h+=`<div class="scrollx">`+cats.map((c,i)=>`<button class="chip ${ui.saleCat===c?'active':''}" onclick="setSaleCatIdx(${i-1})">${esc(c)}</button>`).join('')+`</div>`;
+  h+=`<div id="saleGrid" class="product-grid" style="margin-top:10px">${saleGridHtml()}</div>`;
+  const ids=Object.keys(cart);
+  h+=`<div class="cart-card"><div class="section-title" style="margin:0 0 4px"><h3>Panier</h3><span class="pill">${cartQty()} article${cartQty()>1?'s':''}</span></div>`;
+  if(!ids.length){h+=`<div class="empty" style="padding:14px 4px"><span class="big">🛒</span>Touchez un produit pour l'ajouter.</div>`;}
+  else{h+=ids.map(id=>{const p=S.products.find(x=>x.id===id);if(!p)return '';const q=cart[id];return `<div class="cart-line"><div class="ci"><b>${esc(p.name)}</b><span>${fmt(p.price)} × ${q} = ${fmt(num(p.price)*q)}</span></div><div class="qtybox"><button onclick="changeQty('${id}',-1)">−</button><b>${q}</b><button onclick="changeQty('${id}',1)">+</button></div></div>`;}).join('');}
+  h+=`<div class="total-row grand"><span>Total</span><span>${fmt(cartTotal())}</span></div>`;
+  h+=`<div class="muted" style="margin-top:9px;font-weight:650">Mode de paiement</div><div class="paygrid"><button class="paybtn ${ui.pay==='cash'?'active':''}" onclick="setPay('cash')">💵 Espèces</button><button class="paybtn ${ui.pay==='mobile'?'active':''}" onclick="setPay('mobile')">📱 Mobile Money</button><button class="paybtn ${ui.pay==='credit'?'active':''}" onclick="setPay('credit')">📝 Crédit</button></div>`;
+  if(ui.pay==='credit') h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Nom du client *</label><input id="saleClient" value="${esc(ui.client)}" placeholder="Ex. Fatou Diallo" oninput="ui.client=this.value"></div><div class="field"><label>Téléphone</label><input id="salePhone" inputmode="tel" value="${esc(ui.phone)}" placeholder="Optionnel" oninput="ui.phone=this.value"></div></div>`;
+  h+=`<button class="btn block" style="margin-top:11px" onclick="finalizeSale()">Encaisser ${fmt(cartTotal())}</button></div>`;
+  return h;
+}
+function clearCart(){if(!cartQty())return;if(confirm('Vider le panier ?')){cart={};render();}}
+function finalizeSale(){
+  const ids=Object.keys(cart).filter(id=>num(cart[id])>0);if(!ids.length){toast('Le panier est vide');return;}
+  const items=[];let total=0,cost=0;
+  for(const id of ids){const p=S.products.find(x=>x.id===id);if(!p)continue;const q=num(cart[id]);if(q>num(p.stock)){toast('Stock insuffisant pour '+p.name);return;}const price=num(p.price),c=num(p.cost);items.push({id:p.id,name:p.name,cat:p.cat||'Autres',qty:q,price:price,cost:c,unit:p.unit||'pcs'});total+=price*q;cost+=c*q;}
+  let client='',phone='';
+  if(ui.pay==='credit'){client=(ui.client||'').trim();phone=(ui.phone||'').trim();if(!client){toast('Indiquez le nom du client pour un crédit');return;}}
+  S.products.forEach(p=>{const it=items.find(i=>i.id===p.id);if(it)p.stock=Math.max(0,num(p.stock)-it.qty);});
+  const sale={id:uid(),no:'T-'+String(S.meta.saleSeq||1).padStart(4,'0'),ts:Date.now(),items:items,total:total,cost:cost,pay:ui.pay,client:client,phone:phone};
+  S.meta.saleSeq=(S.meta.saleSeq||1)+1;S.sales.push(sale);
+  if(ui.pay==='credit'){S.credits.push({id:uid(),client:client,phone:phone,total:total,paid:0,ts:sale.ts,note:'Vente '+sale.no,saleId:sale.id,payments:[]});}
+  save();cart={};ui.client='';ui.phone='';ui.pay='cash';render();showReceipt(sale);
+}
+function receiptText(sale){
+  const hr='--------------------------------';const L=[];
+  L.push((S.shop.name||'NIMBA CAISSE').toUpperCase());
+  if(S.shop.address)L.push(S.shop.address);
+  if(S.shop.phone)L.push('Tél : '+S.shop.phone);
+  L.push(hr,'Ticket '+(sale.no||''),fmtDate(sale.ts)+' à '+fmtTime(sale.ts),'Paiement : '+payLabel(sale.pay));
+  if(sale.client)L.push('Client : '+sale.client);
+  L.push(hr);
+  sale.items.forEach(i=>{L.push(i.qty+' × '+i.name);L.push('   '+fmt(i.price)+' = '+fmt(i.price*i.qty));});
+  L.push(hr,'TOTAL : '+fmt(sale.total),hr);
+  if(S.shop.receiptNote)L.push(S.shop.receiptNote);
+  L.push('Merci de votre visite !');
+  return L.join('\n');
+}
+function receiptHtml(sale){
+  const rows=sale.items.map(i=>`<div class="r-row"><span>${esc(i.qty)} × ${esc(i.name)}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('');
+  return `<div class="receipt-print"><div class="r-center">${S.shop.logo?`<img class="r-logo" src="${S.shop.logo}" alt="">`:''}<h3>${esc(S.shop.name)}</h3>${S.shop.address?`<div class="r-muted">${esc(S.shop.address)}</div>`:''}${S.shop.phone?`<div class="r-muted">Tél : ${esc(S.shop.phone)}</div>`:''}</div><hr><div class="r-row"><span>Ticket ${esc(sale.no)}</span><span>${fmtDate(sale.ts)} ${fmtTime(sale.ts)}</span></div><div class="r-row"><span>Paiement</span><span>${payLabel(sale.pay)}</span></div>${sale.client?`<div class="r-row"><span>Client</span><span>${esc(sale.client)}</span></div>`:''}<hr>${rows}<div class="r-total"><span>TOTAL</span><span>${fmt(sale.total)}</span></div><div class="r-note">${esc(S.shop.receiptNote||'')}<br>Merci de votre visite !</div></div>`;
+}
+function showReceipt(sale){openModal(modalHead('Ticket '+(sale.no||''))+receiptHtml(sale)+`<div class="modal-actions"><button class="btn secondary" onclick="shareTicket('${sale.id}')">📤 Partager</button><button class="btn secondary" onclick="printTicket()">🖨️ Imprimer</button><button class="btn full" onclick="closeModal()">Fermer</button></div>`);}
+function findSale(id){return S.sales.find(s=>s.id===id);}
+function shareTicket(id){const s=findSale(id);if(s)shareText(receiptText(s));}
+function printTicket(){try{if(window.Android&&Android.imprimer)Android.imprimer();else window.print();}catch(e){toast('Impression indisponible');}}
+function shareText(t){try{if(window.Android&&Android.partager){Android.partager(t);return;}}catch(e){}if(navigator.share){navigator.share({text:t}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(t);toast('Texte copié');}else{toast('Partage indisponible');}}
+
+function renderStock(){
+  const low=S.products.filter(lowStock),val=S.products.reduce((a,p)=>a+num(p.stock)*num(p.cost||0),0);
+  let h=`<div class="section-title"><h3>Stock</h3><button class="btn small" onclick="openProductModal()">＋ Produit</button></div>`;
+  h+=`<div class="cards"><div class="stat primary"><span class="st">Produits</span><strong>${S.products.length}</strong><small>références</small></div><div class="stat ${low.length?'warn':''}"><span class="st">Stock faible</span><strong>${low.length}</strong><small>à réapprovisionner</small></div><div class="stat"><span class="st">Valeur d'achat</span><strong>${fmt(val)}</strong><small>stock actuel</small></div><div class="stat"><span class="st">Ruptures</span><strong>${S.products.filter(p=>num(p.stock)<=0).length}</strong><small>produits à zéro</small></div></div>`;
+  h+=`<div class="searchbar"><span>🔎</span><input placeholder="Rechercher dans le stock…" value="${esc(ui.stockQ)}" oninput="ui.stockQ=this.value;renderStockList()"></div><div id="stockList">${stockListHtml()}</div>`;
+  return h;
+}
+function stockListHtml(){
+  const q=(ui.stockQ||'').trim().toLowerCase();
+  const list=S.products.filter(p=>!q||(p.name||'').toLowerCase().includes(q)||(p.cat||'').toLowerCase().includes(q));
+  if(!S.products.length)return `<div class="card"><div class="empty"><span class="big">📦</span>Votre stock est vide.<br>Ajoutez les produits que vous vendez.</div><button class="btn block" onclick="openProductModal()">＋ Ajouter mon premier produit</button></div>`;
+  if(!list.length)return `<div class="card"><div class="empty"><span class="big">🔎</span>Aucun produit trouvé.</div></div>`;
+  return list.map(p=>{const out=num(p.stock)<=0,lowb=lowStock(p)&&!out;const pill=out?'<span class="pill danger">Rupture</span>':lowb?'<span class="pill warn">Stock faible</span>':'<span class="pill good">OK</span>';return `<div class="card" style="margin-top:9px"><div class="credit-head"><div style="display:flex;gap:10px;min-width:0"><div class="avatar">${esc((p.cat||'📦').slice(0,2))}</div><div class="li-body"><b>${esc(p.name)}</b><span>${esc(p.cat||'Autres')} · ${esc(p.unit||'pcs')} · ${fmt(p.price)}</span></div></div><div style="text-align:right"><div style="font-size:19px;font-weight:800">${esc(p.stock)}</div>${pill}</div></div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn small secondary" style="flex:1" onclick="openProductModal('${p.id}')">✏️ Modifier</button><button class="btn small alt" style="flex:1" onclick="openRestock('${p.id}')">＋ Réapprovisionner</button></div>${num(p.cost)>0?`<div class="hint">Prix d'achat : ${fmt(p.cost)} · marge unitaire : ${fmt(num(p.price)-num(p.cost))}</div>`:''}</div>`;}).join('');
+}
+function renderStockList(){const x=document.getElementById('stockList');if(x)x.innerHTML=stockListHtml();}
+function openProductModal(id){
+  const p=id?S.products.find(x=>x.id===id):null;
+  const cats=[...S.categories];if(p&&p.cat&&!cats.includes(p.cat))cats.push(p.cat);
+  const opts=cats.map(c=>`<option value="${esc(c)}" ${((p&&p.cat===c)||(!p&&c==='Autres'))?'selected':''}>${esc(c)}</option>`).join('');
+  let f=`<div class="field"><label>Nom du produit *</label><input id="pName" value="${p?esc(p.name):''}" placeholder="Ex. Eau minérale 500 ml"></div>`;
+  f+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Catégorie</label><select id="pCat">${opts}</select></div><div class="field"><label>Unité</label><input id="pUnit" value="${p?esc(p.unit||'pcs'):'pcs'}" placeholder="pcs, kg, litre…"></div></div>`;
+  f+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Prix de vente *</label><input id="pPrice" type="number" inputmode="decimal" step="any" min="0" value="${p?esc(p.price):''}" placeholder="0"></div><div class="field"><label>Prix d'achat (optionnel)</label><input id="pCost" type="number" inputmode="decimal" step="any" min="0" value="${p?esc(p.cost||0):'0'}"></div></div>`;
+  f+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Stock actuel / initial</label><input id="pStock" type="number" inputmode="decimal" step="any" min="0" value="${p?esc(p.stock):'0'}"></div><div class="field"><label>Seuil d'alerte</label><input id="pMin" type="number" inputmode="decimal" step="any" min="0" value="${p?esc(p.minStock==null?S.shop.lowStock:p.minStock):esc(S.shop.lowStock)}"></div></div>`;
+  f+=`<p class="hint">Le prix d'achat sert à calculer la marge dans les rapports. Laissez 0 si vous ne le connaissez pas.</p>`;
+  f+=`<div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveProduct('${id||''}')">Enregistrer</button>${p?`<button class="btn danger full" onclick="deleteProduct('${p.id}')">Supprimer ce produit</button>`:''}</div>`;
+  openModal(modalHead(p?'Modifier le produit':'Nouveau produit')+f);
+}
+function saveProduct(id){
+  const name=document.getElementById('pName').value.trim();if(!name){toast('Donnez un nom au produit');return;}
+  const price=num(document.getElementById('pPrice').value);if(price<0){toast('Prix invalide');return;}
+  const obj={name:name,cat:document.getElementById('pCat').value||'Autres',unit:document.getElementById('pUnit').value.trim()||'pcs',price:price,cost:Math.max(0,num(document.getElementById('pCost').value)),stock:Math.max(0,num(document.getElementById('pStock').value)),minStock:Math.max(0,num(document.getElementById('pMin').value))};
+  if(id){const p=S.products.find(x=>x.id===id);if(!p)return;Object.assign(p,obj);}else{S.products.push({id:uid(),...obj});}
+  save();closeModal();render();toast(id?'Produit modifié':'Produit ajouté');
+}
+function deleteProduct(id){const p=S.products.find(x=>x.id===id);if(!p)return;if(!confirm('Supprimer « '+p.name+' » ? Les anciens tickets restent conservés.'))return;S.products=S.products.filter(x=>x.id!==id);delete cart[id];save();closeModal();render();toast('Produit supprimé');}
+function openRestock(id){const p=S.products.find(x=>x.id===id);if(!p)return;openModal(modalHead('Réapprovisionner')+`<div class="card"><b>${esc(p.name)}</b><div class="muted">Stock actuel : ${esc(p.stock)} ${esc(p.unit||'pcs')}</div></div><div class="field"><label>Quantité à ajouter</label><input id="restockQty" type="number" inputmode="decimal" step="any" min="0" value="10"></div><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveRestock('${id}')">Ajouter au stock</button></div>`);}
+function saveRestock(id){const p=S.products.find(x=>x.id===id);if(!p)return;const q=num(document.getElementById('restockQty').value);if(q<=0){toast('Quantité invalide');return;}p.stock=num(p.stock)+q;save();closeModal();render();toast('Stock mis à jour');
+}
+function renderCredits(){
+  const open=openCredits();const due=open.reduce((a,c)=>a+creditRemaining(c),0);const all=S.credits.slice().sort((a,b)=>b.ts-a.ts);const list=ui.creditFilter==='open'?all.filter(c=>creditRemaining(c)>0.009):all;
+  let h=`<div class="section-title"><h3>Crédits clients</h3><button class="btn small" onclick="openCreditModal()">＋ Crédit</button></div>`;
+  h+=`<div class="cards"><div class="stat ${due?'warn':'good'}"><span class="st">À recouvrer</span><strong>${fmt(due)}</strong><small>${open.length} client${open.length>1?'s':''}</small></div><div class="stat"><span class="st">Total prêté</span><strong>${fmt(S.credits.reduce((a,c)=>a+num(c.total),0))}</strong><small>${S.credits.length} crédit${S.credits.length>1?'s':''}</small></div></div>`;
+  h+=`<div class="scrollx" style="margin-top:12px"><button class="chip ${ui.creditFilter==='open'?'active':''}" onclick="setCreditFilter('open')">À recouvrer</button><button class="chip ${ui.creditFilter==='all'?'active':''}" onclick="setCreditFilter('all')">Tous</button></div>`;
+  if(!list.length) h+=`<div class="card" style="margin-top:10px"><div class="empty"><span class="big">💳</span>${ui.creditFilter==='open'?'Aucun crédit en attente. Tous vos clients sont à jour.':'Aucun crédit enregistré.'}</div></div>`;
+  else h+=list.map(c=>{const rem=creditRemaining(c),pct=num(c.total)>0?Math.min(100,num(c.paid)/num(c.total)*100):0;const paid=rem<=0.009;return `<div class="credit-card"><div class="credit-head"><div><b>${esc(c.client)}</b><span>${fmtDate(c.ts)}${c.phone?' · '+esc(c.phone):''}${c.note?' · '+esc(c.note):''}</span></div><div class="credit-amount" style="${paid?'color:var(--success)':''}">${paid?'Payé':fmt(rem)}</div></div><div class="progress"><i style="width:${pct}%"></i></div><div class="total-row"><span class="muted">Payé ${fmt(c.paid)} / ${fmt(c.total)}</span>${paid?'<span class="pill good">Soldé</span>':`<button class="btn small" onclick="openPayCredit('${c.id}')">Encaisser</button>`}</div></div>`;}).join('');
+  return h;
+}
+function setCreditFilter(f){ui.creditFilter=f;render();}
+function openCreditModal(){openModal(modalHead('Nouveau crédit client')+`<div class="field"><label>Nom du client *</label><input id="cClient" placeholder="Ex. Mamadou Bah"></div><div class="grid2" style="margin-top:10px"><div class="field"><label>Téléphone</label><input id="cPhone" inputmode="tel" placeholder="Optionnel"></div><div class="field"><label>Montant dû *</label><input id="cAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></div></div><div class="field"><label>Note</label><input id="cNote" placeholder="Ex. ancienne dette, marchandise…"></div><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveCredit()">Enregistrer</button></div>`);}
+function saveCredit(){const client=document.getElementById('cClient').value.trim(),amount=num(document.getElementById('cAmount').value);if(!client){toast('Indiquez le nom du client');return;}if(amount<=0){toast('Montant invalide');return;}S.credits.push({id:uid(),client:client,phone:document.getElementById('cPhone').value.trim(),total:amount,paid:0,ts:Date.now(),note:document.getElementById('cNote').value.trim(),saleId:null,payments:[]});save();closeModal();ui.creditFilter='open';render();toast('Crédit ajouté');}
+function openPayCredit(id){const c=S.credits.find(x=>x.id===id);if(!c)return;const rem=creditRemaining(c);openModal(modalHead('Encaisser un crédit')+`<div class="card"><b>${esc(c.client)}</b><div class="muted">Reste à payer : ${fmt(rem)}</div></div><div class="field"><label>Montant reçu</label><input id="payAmount" type="number" inputmode="decimal" step="any" min="0" value="${rem}"></div><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveCreditPayment('${id}')">Encaisser</button></div>`);}
+function saveCreditPayment(id){const c=S.credits.find(x=>x.id===id);if(!c)return;const rem=creditRemaining(c);const amt=num(document.getElementById('payAmount').value);if(amt<=0){toast('Montant invalide');return;}if(amt>rem+0.01){toast('Le montant dépasse la dette');return;}c.paid=num(c.paid)+amt;if(!Array.isArray(c.payments))c.payments=[];c.payments.push({ts:Date.now(),amount:amt});save();closeModal();render();toast(creditRemaining(c)<=0.009?'Crédit soldé':'Paiement enregistré');}
+
+function periodStart(p){const d=new Date();d.setHours(0,0,0,0);if(p==='7')d.setDate(d.getDate()-6);else if(p==='30')d.setDate(d.getDate()-29);else if(p==='all')return 0;return d.getTime();}
+function periodLabel(p){return p==='today'?'Aujourd’hui':p==='7'?'7 jours':p==='30'?'30 jours':'Tout';}
+function shortMoney(n){n=num(n);if(n>=1000000)return (n/1000000).toFixed(n>=10000000?0:1).replace('.',',')+'M';if(n>=1000)return Math.round(n/1000)+'k';return String(Math.round(n));}
+function renderReports(){
+  const start=periodStart(ui.period);const sales=S.sales.filter(s=>s.ts>=start).sort((a,b)=>b.ts-a.ts);
+  const total=sales.reduce((a,s)=>a+num(s.total),0),cost=sales.reduce((a,s)=>a+num(s.cost),0),margin=total-cost;
+  const cash=sales.filter(s=>s.pay==='cash').reduce((a,s)=>a+num(s.total),0),mob=sales.filter(s=>s.pay==='mobile').reduce((a,s)=>a+num(s.total),0),cred=sales.filter(s=>s.pay==='credit').reduce((a,s)=>a+num(s.total),0);
+  let h=`<div class="section-title"><h3>Rapports</h3><button class="btn small secondary" onclick="shareReport()">📤 Partager</button></div>`;
+  h+=`<div class="scrollx">`+['today','7','30','all'].map(p=>`<button class="chip ${ui.period===p?'active':''}" onclick="setPeriod('${p}')">${periodLabel(p)}</button>`).join('')+`</div>`;
+  h+=`<div class="cards four" style="margin-top:10px"><div class="stat primary"><span class="st">Chiffre d'affaires</span><strong>${fmt(total)}</strong><small>${sales.length} vente${sales.length>1?'s':''}</small></div><div class="stat good"><span class="st">Marge brute estimée</span><strong>${fmt(margin)}</strong><small>selon prix d'achat</small></div><div class="stat"><span class="st">Panier moyen</span><strong>${fmt(sales.length?total/sales.length:0)}</strong><small>par ticket</small></div><div class="stat"><span class="st">Articles vendus</span><strong>${sales.reduce((a,s)=>a+s.items.reduce((b,i)=>b+num(i.qty),0),0)}</strong><small>quantités</small></div></div>`;
+  h+=`<div class="cards" style="margin-top:9px"><div class="stat"><span class="st">💵 Espèces</span><strong>${fmt(cash)}</strong></div><div class="stat"><span class="st">📱 Mobile Money</span><strong>${fmt(mob)}</strong></div><div class="stat warn"><span class="st">📝 Ventes à crédit</span><strong>${fmt(cred)}</strong></div><div class="stat ${openCredits().length?'danger':'good'}"><span class="st">Crédits ouverts</span><strong>${fmt(openCredits().reduce((a,c)=>a+creditRemaining(c),0))}</strong></div></div>`;
+  // 7-day chart
+  let days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dayKey(d.getTime());const v=S.sales.filter(s=>dayKey(s.ts)===k).reduce((a,s)=>a+num(s.total),0);days.push({k:k,v:v,label:d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')});}
+  const max=Math.max(...days.map(d=>d.v),1);
+  h+=`<div class="section-title"><h3>7 derniers jours</h3></div><div class="card"><div class="bars">`+days.map(d=>`<div class="barcol"><div class="barval">${d.v?shortMoney(d.v):''}</div><div class="bar" style="height:${Math.max(4,Math.round(d.v/max*92))}px"></div><div class="barlabel">${esc(d.label)}</div></div>`).join('')+`</div></div>`;
+  // Top products
+  const map={};sales.forEach(s=>s.items.forEach(i=>{if(!map[i.name])map[i.name]={qty:0,total:0};map[i.name].qty+=num(i.qty);map[i.name].total+=num(i.qty)*num(i.price);}));
+  const top=Object.keys(map).map(n=>({name:n,...map[n]})).sort((a,b)=>b.total-a.total).slice(0,5);
+  h+=`<div class="section-title"><h3>Meilleures ventes</h3></div>`;
+  if(!top.length)h+=`<div class="card"><div class="empty">Aucune vente sur cette période.</div></div>`;
+  else h+=`<div class="card">`+top.map((x,i)=>`<div class="list-item"><div class="avatar">${i+1}</div><div class="li-body"><b>${esc(x.name)}</b><span>${x.qty} vendu${x.qty>1?'s':''}</span></div><div class="li-right">${fmt(x.total)}</div></div>`).join('')+`</div>`;
+  // Export
+  h+=`<div class="actions"><button class="btn secondary" onclick="exportSalesCsv()">📄 Exporter les ventes (CSV)</button><button class="btn secondary" onclick="exportStockCsv()">📦 Exporter le stock (CSV)</button></div>`;
+  // Recent sales
+  h+=`<div class="section-title"><h3>Détail des ventes</h3></div>`;
+  if(!sales.length)h+=`<div class="card"><div class="empty"><span class="big">📊</span>Aucune vente enregistrée sur cette période.</div></div>`;
+  else h+=`<div class="card">`+sales.slice(0,50).map(s=>`<div class="list-item" onclick="showReceipt(findSale('${s.id}'))" style="cursor:pointer"><div class="avatar">🧾</div><div class="li-body"><b>${esc(s.no||'Vente')} · ${esc(s.client||payLabel(s.pay))}</b><span>${fmtDate(s.ts)} ${fmtTime(s.ts)} · ${s.items.length} produit${s.items.length>1?'s':''}</span></div><div class="li-right">${fmt(s.total)}</div></div>`).join('')+`</div>`;
+  if(sales.length>50)h+=`<p class="hint">Seules les 50 dernières ventes sont affichées.</p>`;
+  return h;
+}
+function setPeriod(p){ui.period=p;render();}
+function csvSafe(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+function exportSalesCsv(){
+  const start=periodStart(ui.period);const sales=S.sales.filter(s=>s.ts>=start).sort((a,b)=>a.ts-b.ts);
+  let lines=['Ticket;Date;Heure;Client;Telephone;Paiement;Articles;Quantite;Total;Cout;Marge'];
+  sales.forEach(s=>{const a=s.items.map(i=>i.name+' x'+i.qty+' = '+(i.price*i.qty)).join(' | ');const q=s.items.reduce((x,i)=>x+num(i.qty),0);lines.push([s.no,fmtDate(s.ts),fmtTime(s.ts),s.client||'',s.phone||'',payLabel(s.pay),a,q,num(s.total),num(s.cost),num(s.total)-num(s.cost)].map(csvSafe).join(';'));});
+  downloadText('ventes_nimba_caisse_'+dayKey(Date.now())+'.csv','text/csv','\uFEFF'+lines.join('\r\n'));
+}
+function exportStockCsv(){
+  let lines=['Produit;Categorie;Unite;Prix achat;Prix vente;Stock;Seuil alerte;Valeur achat;Valeur vente'];
+  S.products.forEach(p=>lines.push([p.name,p.cat||'Autres',p.unit||'pcs',num(p.cost),num(p.price),num(p.stock),num(p.minStock==null?S.shop.lowStock:p.minStock),num(p.stock)*num(p.cost),num(p.stock)*num(p.price)].map(csvSafe).join(';')));
+  downloadText('stock_nimba_caisse_'+dayKey(Date.now())+'.csv','text/csv','\uFEFF'+lines.join('\r\n'));
+}
+function shareReport(){
+  const start=periodStart(ui.period),sales=S.sales.filter(s=>s.ts>=start);const total=sales.reduce((a,s)=>a+num(s.total),0),cost=sales.reduce((a,s)=>a+num(s.cost),0);
+  shareText(S.shop.name+' — Rapport '+periodLabel(ui.period)+'\n'+fmtDate(Date.now())+'\n'+sales.length+' vente(s)\nChiffre d\'affaires : '+fmt(total)+'\nMarge brute estimée : '+fmt(total-cost)+'\nEspèces : '+fmt(sales.filter(s=>s.pay==='cash').reduce((a,s)=>a+num(s.total),0))+'\nMobile Money : '+fmt(sales.filter(s=>s.pay==='mobile').reduce((a,s)=>a+num(s.total),0))+'\nÀ crédit : '+fmt(sales.filter(s=>s.pay==='credit').reduce((a,s)=>a+num(s.total),0)));
+}
+
+function renderSettings(){
+  const sh=S.shop,initial=(sh.name||'N').trim().charAt(0).toUpperCase();
+  let h=`<div class="section-title"><h3>Réglages</h3><span class="pill">Personnalisation</span></div>`;
+  h+=`<div class="card"><div class="settings-block"><h3>🎨 Identité de la boutique</h3><p class="hint">Ces informations s'affichent sur l'accueil et les tickets.</p>`;
+  h+=`<div class="field"><label>Nom de la boutique</label><input id="setName" value="${esc(sh.name)}" placeholder="Ex. Boutique Fatou"></div>`;
+  h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Type d'activité</label><input id="setType" value="${esc(sh.type||'')}" placeholder="Boutique, pharmacie…"></div><div class="field"><label>Propriétaire / gérant</label><input id="setOwner" value="${esc(sh.owner||'')}" placeholder="Prénom ou nom"></div></div>`;
+  h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Téléphone</label><input id="setPhone" inputmode="tel" value="${esc(sh.phone||'')}" placeholder="Ex. 620 00 00 00"></div><div class="field"><label>Adresse</label><input id="setAddress" value="${esc(sh.address||'')}" placeholder="Quartier, ville"></div></div>`;
+  h+=`<div class="field"><label>Slogan</label><input id="setSlogan" value="${esc(sh.slogan||'')}" placeholder="Votre boutique, bien gérée"></div>`;
+  h+=`<div class="field"><label>Message en bas du ticket</label><textarea id="setReceiptNote" placeholder="Merci de votre visite !">${esc(sh.receiptNote||'')}</textarea></div>`;
+  h+=`<div style="display:flex;gap:12px;align-items:center;margin-top:13px"><div class="logo-preview" id="logoPreview">${sh.logo?`<img src="${sh.logo}" alt="logo">`:esc(initial)}</div><div style="flex:1"><label class="btn small secondary" for="logoInput" style="display:inline-flex">🖼️ Choisir un logo</label><input id="logoInput" type="file" accept="image/*" style="display:none" onchange="handleLogo(this)"><button class="btn small ghost" style="margin-left:6px" onclick="removeLogo()">Retirer</button><div class="hint">PNG ou JPG. L'image est réduite automatiquement pour rester légère.</div></div></div>`;
+  h+=`</div><div class="settings-block"><h3>🎨 Apparence</h3><p class="hint">Choisissez la couleur principale et le thème.</p><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><input type="color" id="setColor" value="${esc(sh.color||'#0b6b4f')}" oninput="setColor(this.value)" style="width:54px;height:44px;border:0;background:transparent;padding:0"><span id="colorHex" class="muted">${esc(sh.color||'#0b6b4f')}</span><div id="colorPreview" style="flex:1;height:38px;border-radius:13px;background:${esc(sh.color||'#0b6b4f')}"></div></div><div class="swatches">${['#0b6b4f','#12508c','#7b2d8e','#b23a48','#0f766e','#c06a12','#2f4b3a','#1f2937'].map(c=>`<button class="swatch" title="${c}" style="background:${c}" onclick="setColor('${c}')"></button>`).join('')}</div><div class="field"><label>Thème</label><select id="setTheme"><option value="light" ${sh.theme!=='dark'?'selected':''}>Clair</option><option value="dark" ${sh.theme==='dark'?'selected':''}>Sombre</option></select></div></div>`;
+  h+=`<div class="settings-block"><h3>💰 Devise et affichage</h3><div class="grid2" style="margin-top:10px"><div class="field"><label>Devise</label><input id="setCurrency" value="${esc(sh.currency||'GNF')}" maxlength="8" placeholder="GNF"></div><div class="field"><label>Position</label><select id="setCurrencyPos"><option value="after" ${sh.currencyPos!=='before'?'selected':''}>Après : 15 000 GNF</option><option value="before" ${sh.currencyPos==='before'?'selected':''}>Avant : GNF 15 000</option></select></div></div><div class="field"><label>Seuil de stock faible par défaut</label><input id="setLowStock" type="number" inputmode="numeric" min="0" step="1" value="${esc(sh.lowStock==null?5:sh.lowStock)}"></div></div>`;
+  h+=`<div class="settings-block"><h3>🏷️ Catégories personnalisées</h3><p class="hint">Ajoutez vos propres catégories de produits ou retirez celles que vous n'utilisez pas.</p><div id="catList" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px">${S.categories.map((c,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px">${esc(c)} <button onclick="removeCategory(${i})" style="border:0;background:transparent;color:inherit;font-size:15px;line-height:1;padding:0" aria-label="Retirer">×</button></span>`).join('')}</div><div class="searchbar" style="margin-top:9px"><input id="newCat" placeholder="Nouvelle catégorie (ex. Téléphonie)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCategory();}"><button class="btn small" onclick="addCategory()">Ajouter</button></div></div>`;
+  h+=`<button class="btn block" style="margin-top:16px" onclick="saveSettings()">💾 Enregistrer les réglages</button></div>`;
+  h+=`<div class="card" style="margin-top:12px"><div class="settings-block"><h3>💾 Sauvegarde des données</h3><p class="hint">Vos données restent sur cet appareil. Sauvegardez-les régulièrement dans un fichier.</p><div class="actions"><button class="btn secondary" onclick="backupData()">📤 Sauvegarder mes données</button><label class="btn secondary" for="restoreInput">📂 Restaurer</label><input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)"></div></div><div class="settings-block"><div class="danger-zone"><b>Zone sensible</b><div class="hint">Efface produits, ventes, crédits et réglages sur cet appareil. Action irréversible.</div><button class="btn danger small" style="margin-top:10px" onclick="resetData()">🗑 Effacer toutes les données</button></div></div></div>`;
+  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Nimba Caisse 1.0 · Fonctionne hors ligne · Les données restent sur cet appareil</p>`;
+  return h;
+}
+function setColor(hex){const i=document.getElementById('setColor');if(i)i.value=hex;const p=document.getElementById('colorPreview');if(p)p.style.background=hex;const h=document.getElementById('colorHex');if(h)h.textContent=hex;S.shop.color=hex;applyTheme();}
+function saveSettings(){
+  const sh=S.shop;
+  sh.name=(document.getElementById('setName').value||'').trim()||'Nimba Caisse';
+  sh.type=(document.getElementById('setType').value||'').trim();
+  sh.owner=(document.getElementById('setOwner').value||'').trim();
+  sh.phone=(document.getElementById('setPhone').value||'').trim();
+  sh.address=(document.getElementById('setAddress').value||'').trim();
+  sh.slogan=(document.getElementById('setSlogan').value||'').trim();
+  sh.receiptNote=(document.getElementById('setReceiptNote').value||'').trim();
+  sh.currency=((document.getElementById('setCurrency').value||'').trim()||'GNF');
+  sh.currencyPos=document.getElementById('setCurrencyPos').value;
+  sh.color=document.getElementById('setColor').value||sh.color;
+  sh.theme=document.getElementById('setTheme').value;
+  sh.lowStock=Math.max(0,num(document.getElementById('setLowStock').value));
+  save();render();toast('Réglages enregistrés');
+}
+function addCategory(){const el=document.getElementById('newCat');if(!el)return;const v=el.value.trim();if(!v){toast('Écrivez le nom de la catégorie');return;}if(S.categories.some(c=>c.toLowerCase()===v.toLowerCase())){toast('Cette catégorie existe déjà');return;}S.categories.push(v);save();render();}
+function removeCategory(i){const c=S.categories[i];if(!c)return;if(S.categories.length<=1){toast('Gardez au moins une catégorie');return;}const n=S.products.filter(p=>(p.cat||'Autres')===c).length;if(n&&!confirm('Cette catégorie contient '+n+' produit(s). Ils seront déplacés vers une autre catégorie. Continuer ?'))return;S.categories.splice(i,1);const fb=S.categories.includes('Autres')?'Autres':S.categories[0];S.products.forEach(p=>{if((p.cat||'Autres')===c)p.cat=fb;});if(ui.saleCat===c)ui.saleCat='Tous';save();render();toast('Catégorie supprimée');}
+function handleLogo(input){const f=input.files&&input.files[0];if(!f)return;const reader=new FileReader();reader.onload=function(e){const img=new Image();img.onload=function(){const max=256;const scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);try{S.shop.logo=c.toDataURL('image/jpeg',0.82);save();updateLogoPreview();const bl=document.getElementById('brandLogo');if(bl)bl.innerHTML=`<img src="${S.shop.logo}" alt="logo">`;toast('Logo enregistré');}catch(err){toast('Image trop lourde');}};img.onerror=function(){toast('Image illisible');};img.src=e.target.result;};reader.readAsDataURL(f);input.value='';}
+function updateLogoPreview(){const el=document.getElementById('logoPreview');if(el){const initial=(S.shop.name||'N').trim().charAt(0).toUpperCase();el.innerHTML=S.shop.logo?`<img src="${S.shop.logo}" alt="logo">`:esc(initial);}}
+function removeLogo(){S.shop.logo='';save();updateLogoPreview();const bl=document.getElementById('brandLogo');if(bl)bl.innerHTML=esc((S.shop.name||'N').trim().charAt(0).toUpperCase());toast('Logo retiré');}
+function downloadText(filename,mime,text){
+  if(window.Android&&typeof Android.enregistrerTexte==='function'){const res=Android.enregistrerTexte(filename,mime,text);if(res&&String(res).indexOf('OK')===0){toast('Enregistré dans Téléchargements : '+filename);}else{toast('Export impossible : '+res);}return;}
+  try{const blob=new Blob([text],{type:mime+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('Fichier '+filename+' téléchargé');}catch(e){toast('Téléchargement indisponible');}
+}
+function backupData(){downloadText('sauvegarde_nimba_caisse_'+dayKey(Date.now())+'.json','application/json',JSON.stringify({app:'Nimba Caisse',version:1,exportedAt:new Date().toISOString(),data:S},null,2));}
+function restoreData(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=function(){try{const o=JSON.parse(r.result);const d=o.data||o;if(!d||!d.shop||!Array.isArray(d.products))throw new Error('format');if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const def=defaultState();S={...def,...d,shop:{...def.shop,...d.shop},meta:{...def.meta,...d.meta},categories:Array.isArray(d.categories)&&d.categories.length?d.categories:def.categories,products:Array.isArray(d.products)?d.products:[],sales:Array.isArray(d.sales)?d.sales:[],credits:Array.isArray(d.credits)?d.credits:[]};save();cart={};ui.view='home';render();toast('Sauvegarde restaurée');}catch(e){toast('Fichier de sauvegarde invalide');}input.value='';};r.readAsText(f);}
+function resetData(){if(!confirm('Effacer toutes les ventes, produits, crédits et réglages ?'))return;if(!confirm('Action irréversible. Confirmer l\'effacement ?'))return;localStorage.removeItem(KEY);S=defaultState();cart={};ui.view='home';render();toast('Application réinitialisée');}
+
+function init(){
+  try{const h=(location.hash||'').replace('#','');const ok=['home','sale','stock','credits','reports','settings'];if(ok.includes(h))ui.view=h;history.replaceState({view:ui.view},'','#'+ui.view);}catch(e){}
+  render();
+  window.addEventListener('popstate',function(e){let v=(e.state&&e.state.view)||(location.hash||'').replace('#','')||'home';if(['home','sale','stock','credits','reports','settings'].includes(v)){ui.view=v;render();}});
+}
+init();
+</script>
+</body>
+</html>

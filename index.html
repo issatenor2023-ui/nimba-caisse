@@ -55,7 +55,10 @@ main{max-width:980px;margin:0 auto;padding:14px 14px calc(98px + env(safe-area-i
       <div id="brandLogo" class="brand-logo">N</div>
       <div><h1 id="brandName">Nimba Caisse</h1><p id="brandSlogan">Votre boutique, bien gérée</p></div>
     </div>
-    <button class="iconbtn" onclick="go('settings')" aria-label="Réglages">⚙️</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="iconbtn" id="btnActualiserFirebase" data-fb-refresh onclick="actualiserFirebase()" aria-label="Actualiser depuis Firebase" title="Actualiser depuis Firebase">🔄</button>
+      <button class="iconbtn" onclick="go('settings')" aria-label="Réglages">⚙️</button>
+    </div>
   </header>
   <main id="view"></main>
   <nav class="nav" id="nav">
@@ -82,7 +85,7 @@ function loadState(){
 let S=loadState();
 let ui={view:'home',q:'',saleCat:'Tous',pay:'cash',client:'',phone:'',stockQ:'',period:'today',creditFilter:'open'};
 let cart={};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Stockage plein : réduisez le logo.');}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Stockage plein : réduisez le logo.');}if(window.FirebaseLink){FirebaseLink.ecrire("etat",S).catch(function(e){console.error('Firebase :',e);});}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function num(v){const n=Number(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0;}
@@ -320,7 +323,8 @@ function renderSettings(){
   h+=`<div class="settings-block"><h3>🏷️ Catégories personnalisées</h3><p class="hint">Ajoutez vos propres catégories de produits ou retirez celles que vous n'utilisez pas.</p><div id="catList" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px">${S.categories.map((c,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px">${esc(c)} <button onclick="removeCategory(${i})" style="border:0;background:transparent;color:inherit;font-size:15px;line-height:1;padding:0" aria-label="Retirer">×</button></span>`).join('')}</div><div class="searchbar" style="margin-top:9px"><input id="newCat" placeholder="Nouvelle catégorie (ex. Téléphonie)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCategory();}"><button class="btn small" onclick="addCategory()">Ajouter</button></div></div>`;
   h+=`<button class="btn block" style="margin-top:16px" onclick="saveSettings()">💾 Enregistrer les réglages</button></div>`;
   h+=`<div class="card" style="margin-top:12px"><div class="settings-block"><h3>💾 Sauvegarde des données</h3><p class="hint">Vos données restent sur cet appareil. Sauvegardez-les régulièrement dans un fichier.</p><div class="actions"><button class="btn secondary" onclick="backupData()">📤 Sauvegarder mes données</button><label class="btn secondary" for="restoreInput">📂 Restaurer</label><input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)"></div></div><div class="settings-block"><div class="danger-zone"><b>Zone sensible</b><div class="hint">Efface produits, ventes, crédits et réglages sur cet appareil. Action irréversible.</div><button class="btn danger small" style="margin-top:10px" onclick="resetData()">🗑 Effacer toutes les données</button></div></div></div>`;
-  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Nimba Caisse 1.0 · Fonctionne hors ligne · Les données restent sur cet appareil</p>`;
+  h+=`<div class="card" style="margin-top:12px"><div class="settings-block"><h3>☁️ Synchronisation Firebase</h3><p class="hint">Sauvegarde automatique dans Firebase et rechargement des données enregistrées en ligne.</p><div class="actions"><button class="btn secondary block" data-fb-refresh onclick="actualiserFirebase()">🔄 Actualiser depuis Firebase</button></div></div></div>`;
+  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Nimba Caisse 1.1 · Hors ligne + synchronisation Firebase</p>`;
   return h;
 }
 function setColor(hex){const i=document.getElementById('setColor');if(i)i.value=hex;const p=document.getElementById('colorPreview');if(p)p.style.background=hex;const h=document.getElementById('colorHex');if(h)h.textContent=hex;S.shop.color=hex;applyTheme();}
@@ -359,6 +363,111 @@ function init(){
   window.addEventListener('popstate',function(e){let v=(e.state&&e.state.view)||(location.hash||'').replace('#','')||'home';if(['home','sale','stock','credits','reports','settings'].includes(v)){ui.view=v;render();}});
 }
 init();
+</script>
+<script id="idrissdev-firebase-link" data-version="1.0">
+(function(){
+  'use strict';
+  var CONFIG={url:"https://nimba-admin-default-rtdb.firebaseio.com",path:"Nimba Admin/caisse"};
+  var BASE=String(CONFIG.url||"").replace(/\/+$/,"");
+  var ROOT=String(CONFIG.path||"").replace(/^\/+|\/+$/g,"");
+  function enc(s){return encodeURIComponent(s);}
+  function normaliserChemin(c){return String(c||"").replace(/^\/+|\/+$/g,"").split("/").filter(Boolean).map(enc).join("/");}
+  function urlDe(cle){
+    var morceaux=[]; if(ROOT) morceaux.push(ROOT); if(cle!==undefined && cle!==null && String(cle)!=="") morceaux.push(String(cle));
+    var chemin=morceaux.join("/").split("/").filter(Boolean).map(enc).join("/");
+    return BASE+(chemin?"/"+chemin:"")+".json";
+  }
+  function requete(methode,url,valeur){
+    var options={method:methode,cache:"no-store",headers:{}};
+    if(valeur!==undefined){options.headers["Content-Type"]="application/json";options.body=JSON.stringify(valeur);}
+    return fetch(url,options).then(function(reponse){
+      return reponse.text().then(function(texte){
+        var donnees=null; try{donnees=texte?JSON.parse(texte):null;}catch(e){donnees=texte;}
+        if(!reponse.ok){var message=(donnees&&donnees.error)||("Erreur Firebase "+reponse.status);throw new Error(message);}
+        return donnees;
+      });
+    });
+  }
+  var compteurs=0;var veilles={};var API={};
+  API.config={url:BASE,path:ROOT};
+  API.lire=function(cle){return requete("GET",urlDe(cle));};
+  API.ecrire=function(cle,valeur){return requete("PUT",urlDe(cle),valeur);};
+  API.ajouter=function(cle,valeur){if(arguments.length===1){valeur=cle;cle="";}return requete("POST",urlDe(cle),valeur);};
+  API.modifier=function(cle,valeur){return requete("PATCH",urlDe(cle),valeur);};
+  API.supprimer=function(cle){return requete("DELETE",urlDe(cle));};
+  API.tester=function(){return requete("GET",urlDe("")+"?shallow=true");};
+  API.surveiller=function(cle,callback,intervalle){
+    intervalle=intervalle||5000;var id="fb"+(++compteurs);var dernier="__jamais__";var actif=true;
+    function tour(){if(!actif)return;API.lire(cle).then(function(valeur){var texte=JSON.stringify(valeur);if(texte!==dernier){dernier=texte;callback(valeur);}}).catch(function(erreur){if(typeof API.onErreur==="function")API.onErreur(erreur);});}
+    tour();var timer=setInterval(tour,intervalle);veilles[id]={stop:function(){actif=false;clearInterval(timer);}};return id;
+  };
+  API.arreterSurveillance=function(id){if(veilles[id]){veilles[id].stop();delete veilles[id];}};
+  function attacherFormulaire(formulaire,chemin){
+    if(!formulaire||formulaire.getAttribute("data-fb-lie")==="1")return;
+    formulaire.setAttribute("data-fb-lie","1");
+    formulaire.addEventListener("submit",function(ev){
+      ev.preventDefault();var donnees={};var fd=new FormData(formulaire);
+      fd.forEach(function(valeur,cle){donnees[cle]=typeof valeur==="string"?valeur:valeur.name||"";});
+      var bouton=formulaire.querySelector('[type="submit"]');if(bouton)bouton.disabled=true;
+      API.ajouter(chemin||"",donnees).then(function(resultat){
+        try{formulaire.dispatchEvent(new CustomEvent("firebase-enregistre",{detail:resultat}));}catch(e){}
+        if(formulaire.getAttribute("data-firebase-reset")!=="non" && typeof formulaire.reset==="function")formulaire.reset();
+      }).catch(function(erreur){
+        try{formulaire.dispatchEvent(new CustomEvent("firebase-erreur",{detail:erreur}));}catch(e){}
+        if(window.console)console.error("FirebaseLink :",erreur);
+      }).then(function(){if(bouton)bouton.disabled=false;});
+    });
+  }
+  API.lierFormulaire=function(idFormulaire,chemin){var f=document.getElementById(idFormulaire);if(!f)throw new Error("Formulaire introuvable : "+idFormulaire);attacherFormulaire(f,chemin||"");return API;};
+  function lierFormulairesDeclares(){
+    var listes=document.querySelectorAll("form[data-firebase]");
+    for(var i=0;i<listes.length;i++)attacherFormulaire(listes[i],listes[i].getAttribute("data-firebase")||"");
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lierFormulairesDeclares);else lierFormulairesDeclares();
+  window.FirebaseLink=API;
+})();
+</script>
+<script id="idrissdev-firebase-save-sync">
+(function(){
+  if(!window.FirebaseLink)return;
+  function liste(v){if(Array.isArray(v))return v;if(v&&typeof v==='object')return Object.keys(v).sort(function(a,b){return Number(a)-Number(b);}).map(function(k){return v[k];});return [];}
+  function normaliser(o){
+    var d=defaultState();
+    var cats=liste(o.categories);
+    return {...d,...o,shop:{...d.shop,...(o.shop||{})},meta:{...d.meta,...(o.meta||{})},categories:cats.length?cats:d.categories,products:liste(o.products),sales:liste(o.sales),credits:liste(o.credits)};
+  }
+  function appliquerEtat(remote){
+    if(remote&&typeof remote==='object'&&!Array.isArray(remote)&&remote.shop&&typeof remote.shop==='object'){
+      S=normaliser(remote);
+      try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+      render();
+      return true;
+    }
+    return false;
+  }
+  FirebaseLink.lire("etat").then(function(remote){
+    if(appliquerEtat(remote)){
+      if(typeof toast==="function")toast("Données chargées depuis Firebase");
+    }else if(S&&JSON.stringify(S)!==JSON.stringify(defaultState())){
+      FirebaseLink.ecrire("etat",S).catch(function(e){console.error("Firebase :",e);});
+    }
+  }).catch(function(e){console.error("Chargement Firebase :",e);});
+  window.actualiserFirebase=function(){
+    var boutons=document.querySelectorAll('[data-fb-refresh]');
+    boutons.forEach(function(b){b.disabled=true;if(!b.dataset.original)b.dataset.original=b.innerHTML;b.innerHTML='⏳';});
+    if(typeof toast==="function")toast("Actualisation depuis Firebase…");
+    return FirebaseLink.lire("etat").then(function(remote){
+      if(appliquerEtat(remote)){
+        if(typeof toast==="function")toast("Données actualisées depuis Firebase");
+      }else{
+        if(typeof toast==="function")toast("Aucune donnée Firebase à actualiser");
+      }
+    }).catch(function(e){
+      console.error("Actualisation Firebase :",e);
+      if(typeof toast==="function")toast("Impossible de joindre Firebase");
+    }).then(function(){document.querySelectorAll('[data-fb-refresh]').forEach(function(b){b.disabled=false;if(b.dataset.original){b.innerHTML=b.dataset.original;delete b.dataset.original;}});});
+  };
+})();
 </script>
 </body>
 </html>
